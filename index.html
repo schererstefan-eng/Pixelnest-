@@ -57,21 +57,134 @@
       border-radius: 6px;
       cursor: pointer;
     }
+    .sync-dot { font-size: 0.75rem; color: #b8f2c2; font-weight: 600; }
+
     .scene-box {
       background: var(--card);
       border: 3px solid #2a1c15;
       border-radius: 14px;
       box-shadow: 0 5px 0 #2a1c15;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
+    /* 16-Bit Pixel-Raum */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border: 3px solid #2a1c15;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: background 0.25s ease;
+    }
+    .stage-label {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: rgba(42,28,21,0.8);
+      color: #f5e6d3;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .stage-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(42,28,21,0.65);
+      color: #f5e6d3;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    /* Boden + Wand Optik */
+    .room-wall {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 45%;
+      border-bottom: 4px solid rgba(42,28,21,0.35);
+    }
+    .room-floor {
+      position: absolute;
+      top: 45%; left: 0; right: 0; bottom: 0;
+      background-image:
+        linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px),
+        linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .decor {
+      position: absolute;
+      font-size: 1.9rem;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+    }
+
+    /* Avatare */
+    .avatar {
+      position: absolute;
+      transform: translate(-50%, -85%);
+      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .av-sprite {
+      font-size: 1.85rem;
+      line-height: 1;
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,0.35));
+    }
+    .av-tag {
+      margin-top: 2px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #2a1c15;
+      background: #fffaf2;
+      color: #2a1c15;
+      white-space: nowrap;
+    }
+    .av-tag.me { background: var(--accent); color: #fffaf2; }
+    .av-bubble {
+      margin-bottom: 3px;
+      background: #fffaf2;
+      border: 2px solid #2a1c15;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #2a1c15;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
     .partner-card {
       background: var(--card-dark);
       border: 2px solid #2a1c15;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -81,82 +194,61 @@
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .status-pill {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       background: var(--primary);
       color: var(--card);
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
     }
     .bubble {
-      margin-top: 4px;
+      margin-top: 3px;
       background: #fffaf2;
       border: 2px solid #2a1c15;
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.9rem;
-      min-height: 20px;
+      padding: 6px 9px;
+      font-size: 0.88rem;
     }
-    .meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
+    .meta { font-size: 0.74rem; color: var(--muted); }
     .section-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       color: var(--muted);
-      margin: 4px 0 2px;
+      margin: 2px 0 0;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .chip {
-      padding: 10px 8px;
+      padding: 9px 6px;
       border: 2px solid #2a1c15;
       border-radius: 9px;
       background: var(--card-dark);
       color: var(--ink);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-align: center;
       cursor: pointer;
       box-shadow: 0 2px 0 #2a1c15;
     }
-    .chip.active {
-      background: var(--accent);
-      color: #fffaf2;
-    }
-    .chip:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-    .msg-row {
-      display: flex;
-      gap: 8px;
-    }
+    .chip.active { background: var(--accent); color: #fffaf2; }
+    .chip:active { transform: translateY(2px); box-shadow: none; }
+    .msg-row { display: flex; gap: 8px; }
     .input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 2px solid #2a1c15;
       border-radius: 8px;
       background: #fffaf2;
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .btn {
-      padding: 10px 14px;
+      padding: 9px 13px;
       border: 2px solid #2a1c15;
       border-radius: 8px;
       background: var(--primary);
@@ -205,7 +297,6 @@
     }
     .pair-role.active { background: var(--accent); color: #fffaf2; }
     .pair-error { margin: 8px 0 0; min-height: 1.1em; color: #b42318; font-size: 0.85rem; }
-    .sync-dot { font-size: 0.75rem; color: #b8f2c2; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -218,8 +309,33 @@
       <div id="codeBadge" class="code-badge" title="Tippen zum Neu-Koppeln">---</div>
     </div>
 
-    <!-- Partner-Status -->
     <div class="scene-box">
+      <!-- Bewegliche 16-Bit-Bühne -->
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <div class="room-wall" id="roomWall"></div>
+          <div class="room-floor" id="roomFloor"></div>
+          <div id="roomDecor"></div>
+          <div class="stage-label" id="stageLabel">Wohnzimmer</div>
+          <div class="stage-hint">Zum Laufen antippen</div>
+
+          <!-- Partner-Avatar -->
+          <div class="avatar" id="partnerAvatar" style="left:68%; top:72%; display:none;">
+            <div class="av-bubble" id="partnerAvBubble" style="display:none;"></div>
+            <div class="av-sprite" id="partnerSprite">🧍‍♀️</div>
+            <div class="av-tag" id="partnerAvTag">Partner</div>
+          </div>
+
+          <!-- Mein Avatar -->
+          <div class="avatar" id="myAvatar" style="left:32%; top:74%;">
+            <div class="av-bubble" id="myAvBubble" style="display:none;"></div>
+            <div class="av-sprite" id="mySprite">🧍‍♂️</div>
+            <div class="av-tag me" id="myAvTag">Du</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner-Status -->
       <div class="partner-card">
         <div class="partner-top">
           <span id="partnerName">Partner</span>
@@ -231,7 +347,7 @@
 
       <!-- Mein eigener Bereich -->
       <div class="section-title">Zuhause (4 Räume)</div>
-      <div class="grid" id="homeGrid">
+      <div class="grid">
         <button class="chip" data-scene="living">🛋️ Wohnzimmer</button>
         <button class="chip" data-scene="kitchen">🍳 Küche</button>
         <button class="chip" data-scene="bedroom">🛏️ Schlafzimmer</button>
@@ -239,7 +355,7 @@
       </div>
 
       <div class="section-title">Unterwegs / Arbeit</div>
-      <div class="grid" id="workGrid">
+      <div class="grid">
         <button class="chip" data-scene="office">💼 Büro</button>
         <button class="chip" data-scene="hall">🏭 Halle</button>
         <button class="chip" data-scene="road">🚗 Unterwegs</button>
@@ -247,7 +363,7 @@
       </div>
 
       <div class="section-title">Stimmung</div>
-      <div class="grid-3" id="moodGrid">
+      <div class="grid-3">
         <button class="chip" data-mood="neutral">🙂 Neutral</button>
         <button class="chip" data-mood="cozy">💛 Gemütlich</button>
         <button class="chip" data-mood="tired">😴 Müde</button>
@@ -261,7 +377,7 @@
         <input id="bubbleInput" class="input" type="text" maxlength="80" placeholder="z. B. Kaffee ist fertig ☕">
         <button id="sendBubbleBtn" class="btn">Senden</button>
       </div>
-      <div id="mySummary" class="meta">Tippe einen Raum oder eine Stimmung an.</div>
+      <div id="mySummary" class="meta">Tippe in den Raum zum Laufen oder wähle einen Ort.</div>
     </div>
   </div>
 
@@ -292,20 +408,19 @@
   </div>
 
   <script>
-    // === Supabase-Verbindung (fertig eingetragen) ===
     const SUPABASE_URL = 'https://zvlfkpgytbkmrpkezsjy.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2bGZrcGd5dGJrbXJwa2V6c2p5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3MzE0ODYsImV4cCI6MjExNDMwNzQ4Nn0.2XNDEgHQ8V8pS_sodnOjfs2havC9sittUXUjWi9jrwA';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const SCENE_LABELS = {
-      living: '🛋️ Wohnzimmer',
-      kitchen: '🍳 Küche',
-      bedroom: '🛏️ Schlafzimmer',
-      bath: '🛁 Bad',
-      office: '💼 Büro',
-      hall: '🏭 Halle',
-      road: '🚗 Unterwegs',
-      break: '☕ Pause'
+    const ROOM_THEMES = {
+      living:  { label: '🛋️ Wohnzimmer',  wall: '#d8c3a5', floor: '#a67b5b', items: [['🛋️','18%','44%'], ['🪴','84%','44%'], ['📺','50%','30%']] },
+      kitchen: { label: '🍳 Küche',       wall: '#e6dfd3', floor: '#b89f87', items: [['🍳','22%','38%'], ['🧊','80%','38%'], ['☕','52%','58%']] },
+      bedroom: { label: '🛏️ Schlafzimmer', wall: '#c7b8d6', floor: '#8f6f5b', items: [['🛏️','26%','46%'], ['Lamp','80%','36%'], ['🌙','50%','18%']] },
+      bath:    { label: '🛁 Bad',         wall: '#b8d8e0', floor: '#87a8b0', items: [['🛁','24%','46%'], ['🪥','78%','38%'], ['🫧','55%','28%']] },
+      office:  { label: '💼 Büro',        wall: '#c5ccd4', floor: '#7d8590', items: [['💻','24%','42%'], ['📚','78%','36%'], ['🪴','52%','40%']] },
+      hall:    { label: '🏭 Halle',       wall: '#b0b5ba', floor: '#6c7278', items: [['📦','20%','44%'], ['⚙️','52%','30%'], ['🦺','82%','44%']] },
+      road:    { label: '🚗 Unterwegs',   wall: '#8ecae6', floor: '#555b61', items: [['🌲','18%','38%'], ['🏢','78%','34%'], ['☁️','48%','18%']] },
+      break:   { label: '☕ Pause',       wall: '#e9d8c0', floor: '#9c7a5c', items: [['☕','26%','44%'], ['🥐','74%','44%'], ['✨','50%','22%']] }
     };
 
     const MOOD_LABELS = {
@@ -320,8 +435,11 @@
     let myState = {
       scene_key: localStorage.getItem('pn_scene') || 'living',
       mood_key: localStorage.getItem('pn_mood') || 'neutral',
-      bubble_text: ''
+      bubble_text: '',
+      x: parseFloat(localStorage.getItem('pn_x')) || 32,
+      y: parseFloat(localStorage.getItem('pn_y')) || 74
     };
+    let partnerState = null;
     let liveChannel = null;
 
     function normalizeState(state) {
@@ -332,226 +450,108 @@
       return state;
     }
 
+    function renderRoom(sceneKey) {
+      const theme = ROOM_THEMES[sceneKey] || ROOM_THEMES.living;
+      document.getElementById('roomWall').style.background = theme.wall;
+      document.getElementById('roomFloor').style.backgroundColor = theme.floor;
+      document.getElementById('stageLabel').textContent = theme.label;
+
+      const decor = document.getElementById('roomDecor');
+      decor.innerHTML = theme.items
+        .map(([icon, left, top]) => {
+          const glyph = icon === 'Lamp' ? '💡' : icon;
+          return `<div class="decor" style="left:${left}; top:${top}; transform:translate(-50%,-50%);">${glyph}</div>`;
+        })
+        .join('');
+    }
+
     function renderMyUI() {
+      renderRoom(myState.scene_key);
+      const role = localStorage.getItem('pn_role') || 'a';
+      const name = localStorage.getItem('pn_display_name') || 'Du';
+
+      const myAv = document.getElementById('myAvatar');
+      myAv.style.left = `${myState.x}%`;
+      myAv.style.top = `${myState.y}%`;
+      document.getElementById('mySprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+      document.getElementById('myAvTag').textContent = name;
+
+      const myBub = document.getElementById('myAvBubble');
+      if (myState.bubble_text) {
+        myBub.textContent = myState.bubble_text;
+        myBub.style.display = 'block';
+      } else {
+        myBub.style.display = 'none';
+      }
+
       document.querySelectorAll('[data-scene]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.scene === myState.scene_key);
       });
       document.querySelectorAll('[data-mood]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mood === myState.mood_key);
       });
-      const sum = document.getElementById('mySummary');
-      sum.textContent = `Du: ${SCENE_LABELS[myState.scene_key] || myState.scene_key} · ${MOOD_LABELS[myState.mood_key] || myState.mood_key}`;
+
+      const theme = ROOM_THEMES[myState.scene_key] || ROOM_THEMES.living;
+      document.getElementById('mySummary').textContent = `Du: ${theme.label} · ${MOOD_LABELS[myState.mood_key] || myState.mood_key}`;
     }
 
     function renderPartner(raw) {
       const s = normalizeState(raw);
       if (!s) return;
-      document.getElementById('partnerName').textContent = s.display_name || 'Partner';
-      document.getElementById('partnerMood').textContent = MOOD_LABELS[s.mood_key] || s.mood_key;
-      document.getElementById('partnerScene').textContent = `Ort: ${SCENE_LABELS[s.scene_key] || s.scene_key}`;
+      partnerState = { ...partnerState, ...s };
+      const theme = ROOM_THEMES[partnerState.scene_key] || ROOM_THEMES.living;
+
+      document.getElementById('partnerName').textContent = partnerState.display_name || 'Partner';
+      document.getElementById('partnerMood').textContent = MOOD_LABELS[partnerState.mood_key] || partnerState.mood_key;
+      document.getElementById('partnerScene').textContent = `Ort: ${theme.label}`;
+
       const bubbleEl = document.getElementById('partnerBubble');
-      if (s.bubble_text) {
-        bubbleEl.textContent = s.bubble_text;
+      if (partnerState.bubble_text) {
+        bubbleEl.textContent = partnerState.bubble_text;
         bubbleEl.style.display = 'block';
       } else {
         bubbleEl.style.display = 'none';
       }
-    }
 
-    async function connectHousehold(inviteCode, role) {
-      const code = inviteCode.trim().toUpperCase();
-      let { data: household, error: selErr } = await sb
-        .from('households')
-        .select('*')
-        .eq('invite_code', code)
-        .maybeSingle();
+      // Partner-Avatar anzeigen (gleicher Raum = sichtbar im Zimmer)
+      const pAv = document.getElementById('partnerAvatar');
+      const pRole = partnerState.role || ((localStorage.getItem('pn_role') || 'a') === 'a' ? 'b' : 'a');
+      document.getElementById('partnerSprite').textContent = pRole === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+      document.getElementById('partnerAvTag').textContent = partnerState.display_name || 'Partner';
 
-      if (selErr) throw selErr;
-
-      if (!household) {
-        const { data: created, error: insErr } = await sb
-          .from('households')
-          .insert({ invite_code: code })
-          .select()
-          .single();
-        if (insErr) throw insErr;
-        household = created;
-      }
-
-      localStorage.setItem('pn_household_id', household.id);
-      localStorage.setItem('pn_invite_code', code);
-      localStorage.setItem('pn_role', role);
-      return household;
-    }
-
-    async function updateMyState() {
-      const household_id = localStorage.getItem('pn_household_id');
-      const role = localStorage.getItem('pn_role') || 'a';
-      const display_name = localStorage.getItem('pn_display_name') || '';
-      if (!household_id) return;
-
-      const expires = myState.bubble_text
-        ? new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString()
-        : null;
-
-      localStorage.setItem('pn_scene', myState.scene_key);
-      localStorage.setItem('pn_mood', myState.mood_key);
-      renderMyUI();
-
-      const { error } = await sb.from('member_states').upsert({
-        household_id,
-        role,
-        display_name,
-        scene_key: myState.scene_key,
-        mood_key: myState.mood_key,
-        bubble_text: myState.bubble_text || '',
-        bubble_expires_at: expires,
-        updated_at: new Date().toISOString()
-      });
-
-      const dot = document.getElementById('syncStatus');
-      dot.textContent = error ? 'Sync-Fehler' : 'Live verbunden';
-    }
-
-    async function loadInitialPartner(householdId) {
-      const myRole = localStorage.getItem('pn_role') || 'a';
-      const { data } = await sb
-        .from('member_states')
-        .select('*')
-        .eq('household_id', householdId);
-
-      if (data) {
-        const partner = data.find(r => r.role !== myRole);
-        if (partner) renderPartner(partner);
-      }
-    }
-
-    function subscribeHousehold(householdId) {
-      const myRole = localStorage.getItem('pn_role') || 'a';
-      if (liveChannel) sb.removeChannel(liveChannel);
-
-      liveChannel = sb
-        .channel(`pixelnest-${householdId}`)
-        .on('postgres_changes', {
-          event: '*',
-          schema: 'public',
-          table: 'member_states',
-          filter: `household_id=eq.${householdId}`
-        }, (payload) => {
-          if (payload.new && payload.new.role !== myRole) {
-            renderPartner(payload.new);
-          }
-        })
-        .subscribe((status) => {
-          document.getElementById('syncStatus').textContent =
-            status === 'SUBSCRIBED' ? 'Live verbunden' : 'Verbinde...';
-        });
-    }
-
-    // Raum-/Stimmungs-Buttons
-    document.querySelectorAll('[data-scene]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        myState.scene_key = btn.dataset.scene;
-        updateMyState();
-      });
-    });
-
-    document.querySelectorAll('[data-mood]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        myState.mood_key = btn.dataset.mood;
-        updateMyState();
-      });
-    });
-
-    document.getElementById('sendBubbleBtn').addEventListener('click', () => {
-      const input = document.getElementById('bubbleInput');
-      myState.bubble_text = input.value.trim();
-      updateMyState();
-      input.value = '';
-    });
-
-    // Paarcode-Dialog
-    (function initPairing() {
-      const modal = document.getElementById('pairModal');
-      const codeInput = document.getElementById('pairCodeInput');
-      const nameInput = document.getElementById('pairNameInput');
-      const genBtn = document.getElementById('genCodeBtn');
-      const connectBtn = document.getElementById('pairConnectBtn');
-      const errorEl = document.getElementById('pairError');
-      const roleButtons = document.querySelectorAll('.pair-role');
-      const codeBadge = document.getElementById('codeBadge');
-
-      let selectedRole = localStorage.getItem('pn_role') || 'a';
-
-      function generateCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let s = '';
-        for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-        return `NEST-${s}`;
-      }
-
-      roleButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          roleButtons.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedRole = btn.dataset.role;
-        });
-      });
-
-      genBtn.addEventListener('click', () => { codeInput.value = generateCode(); });
-
-      codeBadge.addEventListener('click', () => {
-        codeInput.value = localStorage.getItem('pn_invite_code') || generateCode();
-        nameInput.value = localStorage.getItem('pn_display_name') || '';
-        modal.style.display = 'flex';
-      });
-
-      connectBtn.addEventListener('click', async () => {
-        const code = codeInput.value.trim().toUpperCase();
-        const name = nameInput.value.trim();
-        if (code.length < 4) {
-          errorEl.textContent = 'Bitte gültigen Paarcode eingeben.';
-          return;
-        }
-        errorEl.textContent = '';
-        connectBtn.disabled = true;
-        connectBtn.textContent = 'Verbinde...';
-        try {
-          const hh = await connectHousehold(code, selectedRole);
-          localStorage.setItem('pn_display_name', name);
-          codeBadge.textContent = code;
-          modal.style.display = 'none';
-          await updateMyState();
-          await loadInitialPartner(hh.id);
-          subscribeHousehold(hh.id);
-        } catch (err) {
-          console.error(err);
-          errorEl.textContent = 'Verbindung fehlgeschlagen. Prüfe Code & Internet.';
-        } finally {
-          connectBtn.disabled = false;
-          connectBtn.textContent = 'Zuhause verbinden';
-        }
-      });
-
-      const savedHousehold = localStorage.getItem('pn_household_id');
-      const savedCode = localStorage.getItem('pn_invite_code');
-      if (savedHousehold && savedCode) {
-        codeBadge.textContent = savedCode;
-        renderMyUI();
-        loadInitialPartner(savedHousehold);
-        subscribeHousehold(savedHousehold);
+      const pBub = document.getElementById('partnerAvBubble');
+      if (partnerState.bubble_text) {
+        pBub.textContent = partnerState.bubble_text;
+        pBub.style.display = 'block';
       } else {
-        codeInput.value = generateCode();
-        modal.style.display = 'flex';
+        pBub.style.display = 'none';
       }
-    })();
 
-    // Service Worker registrieren
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      if (partnerState.scene_key === myState.scene_key) {
+        pAv.style.display = 'flex';
+      } else {
+        pAv.style.display = 'none';
+      }
     }
-  </script>
-</body>
-</html>
+
+    function movePartnerAvatar(x, y, scene_key, name, role) {
+      const pAv = document.getElementById('partnerAvatar');
+      pAv.style.left = `${x}%`;
+      pAv.style.top = `${y}%`;
+      if (scene_key === myState.scene_key) {
+        pAv.style.display = 'flex';
+      }
+      if (name) document.getElementById('partnerAvTag').textContent = name;
+      if (role) document.getElementById('partnerSprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+    }
+
+    // Tippen auf den Raum = Figur läuft hin + Live-Broadcast
+    document.getElementById('stageWrap').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(54, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+      myState.x = Math.round(x);
+      myState.y = Math.round(y);
+      localStorage.setItem('pn_x', myState.x);
+      localStorage.setItem('pn_y', myState.y);
+      renderM
