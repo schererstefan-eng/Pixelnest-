@@ -1,5 +1,557 @@
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#5c4438">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PixelNest</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#5c4438">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #3e2a20;
+      --card: #f5e6d3;
+      --card-dark: #ead5bc;
+      --ink: #3e2a20;
+      --accent: #d9825b;
+      --primary: #5c4438;
+      --muted: #7a5c4e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      background: var(--primary);
+      color: var(--card);
+      border: 3px solid #2a1c15;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #2a1c15;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.5px; }
+    .code-badge {
+      font-size: 0.75rem;
+      background: #2a1c15;
+      color: var(--card);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .scene-box {
+      background: var(--card);
+      border: 3px solid #2a1c15;
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #2a1c15;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .partner-card {
+      background: var(--card-dark);
+      border: 2px solid #2a1c15;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .partner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .status-pill {
+      font-size: 0.78rem;
+      background: var(--primary);
+      color: var(--card);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .bubble {
+      margin-top: 4px;
+      background: #fffaf2;
+      border: 2px solid #2a1c15;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin: 4px 0 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .chip {
+      padding: 10px 8px;
+      border: 2px solid #2a1c15;
+      border-radius: 9px;
+      background: var(--card-dark);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #2a1c15;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fffaf2;
+    }
+    .chip:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .msg-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #2a1c15;
+      border-radius: 8px;
+      background: #fffaf2;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: 2px solid #2a1c15;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--card);
+      font-weight: 700;
+      box-shadow: 0 2px 0 #2a1c15;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+
+    /* Paarcode-Modal */
+    .pair-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 30, 24, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .pair-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      color: var(--ink);
+      border: 3px solid #2a1c15;
+      border-radius: 14px;
+      box-shadow: 0 6px 0 #2a1c15;
+      padding: 20px;
+    }
+    .pair-title { margin: 0 0 6px; font-size: 1.25rem; }
+    .pair-sub { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+    .pair-label { display: block; font-size: 0.8rem; font-weight: 700; margin: 12px 0 6px; }
+    .pair-row { display: flex; gap: 8px; }
+    .pair-role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pair-role {
+      padding: 10px;
+      border: 2px solid #2a1c15;
+      border-radius: 8px;
+      background: var(--card-dark);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pair-role.active { background: var(--accent); color: #fffaf2; }
+    .pair-error { margin: 8px 0 0; min-height: 1.1em; color: #b42318; font-size: 0.85rem; }
+    .sync-dot { font-size: 0.75rem; color: #b8f2c2; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <div class="brand">🏠 PixelNest</div>
+        <div id="syncStatus" class="sync-dot">Verbinde...</div>
+      </div>
+      <div id="codeBadge" class="code-badge" title="Tippen zum Neu-Koppeln">---</div>
+    </div>
+
+    <!-- Partner-Status -->
+    <div class="scene-box">
+      <div class="partner-card">
+        <div class="partner-top">
+          <span id="partnerName">Partner</span>
+          <span id="partnerMood" class="status-pill">Neutral</span>
+        </div>
+        <div id="partnerScene" class="meta">Noch kein Status</div>
+        <div id="partnerBubble" class="bubble" style="display:none;"></div>
+      </div>
+
+      <!-- Mein eigener Bereich -->
+      <div class="section-title">Zuhause (4 Räume)</div>
+      <div class="grid" id="homeGrid">
+        <button class="chip" data-scene="living">🛋️ Wohnzimmer</button>
+        <button class="chip" data-scene="kitchen">🍳 Küche</button>
+        <button class="chip" data-scene="bedroom">🛏️ Schlafzimmer</button>
+        <button class="chip" data-scene="bath">🛁 Bad</button>
+      </div>
+
+      <div class="section-title">Unterwegs / Arbeit</div>
+      <div class="grid" id="workGrid">
+        <button class="chip" data-scene="office">💼 Büro</button>
+        <button class="chip" data-scene="hall">🏭 Halle</button>
+        <button class="chip" data-scene="road">🚗 Unterwegs</button>
+        <button class="chip" data-scene="break">☕ Pause</button>
+      </div>
+
+      <div class="section-title">Stimmung</div>
+      <div class="grid-3" id="moodGrid">
+        <button class="chip" data-mood="neutral">🙂 Neutral</button>
+        <button class="chip" data-mood="cozy">💛 Gemütlich</button>
+        <button class="chip" data-mood="tired">😴 Müde</button>
+        <button class="chip" data-mood="happy">😊 Gut drauf</button>
+        <button class="chip" data-mood="stress">😵 Stressig</button>
+        <button class="chip" data-mood="miss">💌 Vermiss dich</button>
+      </div>
+
+      <div class="section-title">Kurze Notiz (verschwindet nach 3 Std.)</div>
+      <div class="msg-row">
+        <input id="bubbleInput" class="input" type="text" maxlength="80" placeholder="z. B. Kaffee ist fertig ☕">
+        <button id="sendBubbleBtn" class="btn">Senden</button>
+      </div>
+      <div id="mySummary" class="meta">Tippe einen Raum oder eine Stimmung an.</div>
+    </div>
+  </div>
+
+  <!-- Paarcode-Dialog -->
+  <div id="pairModal" class="pair-overlay" style="display:none;">
+    <div class="pair-card">
+      <h2 class="pair-title">Willkommen in PixelNest</h2>
+      <p class="pair-sub">Verbinde dein Handy mit dem deines Partners über denselben Code.</p>
+
+      <label class="pair-label" for="pairCodeInput">Paarcode</label>
+      <div class="pair-row">
+        <input id="pairCodeInput" class="input" type="text" placeholder="z. B. NEST-84K2" maxlength="12" style="text-transform:uppercase;font-weight:700;">
+        <button type="button" id="genCodeBtn" class="btn" style="background:var(--card-dark);color:var(--ink);">Neu</button>
+      </div>
+
+      <label class="pair-label">Wer bist du?</label>
+      <div class="pair-role-grid">
+        <button type="button" class="pair-role active" data-role="a">Profil A</button>
+        <button type="button" class="pair-role" data-role="b">Profil B</button>
+      </div>
+
+      <label class="pair-label" for="pairNameInput">Dein Name</label>
+      <input id="pairNameInput" class="input" type="text" placeholder="z. B. Stefan oder Susann" maxlength="20">
+
+      <p id="pairError" class="pair-error"></p>
+      <button type="button" id="pairConnectBtn" class="btn" style="width:100%;margin-top:12px;">Zuhause verbinden</button>
+    </div>
+  </div>
+
+  <script>
+    // === Supabase-Verbindung (fertig eingetragen) ===
+    const SUPABASE_URL = 'https://zvlfkpgytbkmrpkezsjy.supabase.co';
+    const SUPABASE_ANON_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2bGZrcGd5dGJrbXJwa2V6c2p5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3MzE0ODYsImV4cCI6MjExNDMwNzQ4Nn0.2XNDEgHQ8V8pS_sodnOjfs2havC9sittUXUjWi9jrwA';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SCENE_LABELS = {
+      living: '🛋️ Wohnzimmer',
+      kitchen: '🍳 Küche',
+      bedroom: '🛏️ Schlafzimmer',
+      bath: '🛁 Bad',
+      office: '💼 Büro',
+      hall: '🏭 Halle',
+      road: '🚗 Unterwegs',
+      break: '☕ Pause'
+    };
+
+    const MOOD_LABELS = {
+      neutral: '🙂 Neutral',
+      cozy: '💛 Gemütlich',
+      tired: '😴 Müde',
+      happy: '😊 Gut drauf',
+      stress: '😵 Stressig',
+      miss: '💌 Vermiss dich'
+    };
+
+    let myState = {
+      scene_key: localStorage.getItem('pn_scene') || 'living',
+      mood_key: localStorage.getItem('pn_mood') || 'neutral',
+      bubble_text: ''
+    };
+    let liveChannel = null;
+
+    function normalizeState(state) {
+      if (!state) return null;
+      if (state.bubble_expires_at && new Date(state.bubble_expires_at) < new Date()) {
+        return { ...state, bubble_text: '', bubble_expires_at: null, mood_key: 'neutral' };
+      }
+      return state;
+    }
+
+    function renderMyUI() {
+      document.querySelectorAll('[data-scene]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scene === myState.scene_key);
+      });
+      document.querySelectorAll('[data-mood]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mood === myState.mood_key);
+      });
+      const sum = document.getElementById('mySummary');
+      sum.textContent = `Du: ${SCENE_LABELS[myState.scene_key] || myState.scene_key} · ${MOOD_LABELS[myState.mood_key] || myState.mood_key}`;
+    }
+
+    function renderPartner(raw) {
+      const s = normalizeState(raw);
+      if (!s) return;
+      document.getElementById('partnerName').textContent = s.display_name || 'Partner';
+      document.getElementById('partnerMood').textContent = MOOD_LABELS[s.mood_key] || s.mood_key;
+      document.getElementById('partnerScene').textContent = `Ort: ${SCENE_LABELS[s.scene_key] || s.scene_key}`;
+      const bubbleEl = document.getElementById('partnerBubble');
+      if (s.bubble_text) {
+        bubbleEl.textContent = s.bubble_text;
+        bubbleEl.style.display = 'block';
+      } else {
+        bubbleEl.style.display = 'none';
+      }
+    }
+
+    async function connectHousehold(inviteCode, role) {
+      const code = inviteCode.trim().toUpperCase();
+      let { data: household, error: selErr } = await sb
+        .from('households')
+        .select('*')
+        .eq('invite_code', code)
+        .maybeSingle();
+
+      if (selErr) throw selErr;
+
+      if (!household) {
+        const { data: created, error: insErr } = await sb
+          .from('households')
+          .insert({ invite_code: code })
+          .select()
+          .single();
+        if (insErr) throw insErr;
+        household = created;
+      }
+
+      localStorage.setItem('pn_household_id', household.id);
+      localStorage.setItem('pn_invite_code', code);
+      localStorage.setItem('pn_role', role);
+      return household;
+    }
+
+    async function updateMyState() {
+      const household_id = localStorage.getItem('pn_household_id');
+      const role = localStorage.getItem('pn_role') || 'a';
+      const display_name = localStorage.getItem('pn_display_name') || '';
+      if (!household_id) return;
+
+      const expires = myState.bubble_text
+        ? new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString()
+        : null;
+
+      localStorage.setItem('pn_scene', myState.scene_key);
+      localStorage.setItem('pn_mood', myState.mood_key);
+      renderMyUI();
+
+      const { error } = await sb.from('member_states').upsert({
+        household_id,
+        role,
+        display_name,
+        scene_key: myState.scene_key,
+        mood_key: myState.mood_key,
+        bubble_text: myState.bubble_text || '',
+        bubble_expires_at: expires,
+        updated_at: new Date().toISOString()
+      });
+
+      const dot = document.getElementById('syncStatus');
+      dot.textContent = error ? 'Sync-Fehler' : 'Live verbunden';
+    }
+
+    async function loadInitialPartner(householdId) {
+      const myRole = localStorage.getItem('pn_role') || 'a';
+      const { data } = await sb
+        .from('member_states')
+        .select('*')
+        .eq('household_id', householdId);
+
+      if (data) {
+        const partner = data.find(r => r.role !== myRole);
+        if (partner) renderPartner(partner);
+      }
+    }
+
+    function subscribeHousehold(householdId) {
+      const myRole = localStorage.getItem('pn_role') || 'a';
+      if (liveChannel) sb.removeChannel(liveChannel);
+
+      liveChannel = sb
+        .channel(`pixelnest-${householdId}`)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'member_states',
+          filter: `household_id=eq.${householdId}`
+        }, (payload) => {
+          if (payload.new && payload.new.role !== myRole) {
+            renderPartner(payload.new);
+          }
+        })
+        .subscribe((status) => {
+          document.getElementById('syncStatus').textContent =
+            status === 'SUBSCRIBED' ? 'Live verbunden' : 'Verbinde...';
+        });
+    }
+
+    // Raum-/Stimmungs-Buttons
+    document.querySelectorAll('[data-scene]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        myState.scene_key = btn.dataset.scene;
+        updateMyState();
+      });
+    });
+
+    document.querySelectorAll('[data-mood]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        myState.mood_key = btn.dataset.mood;
+        updateMyState();
+      });
+    });
+
+    document.getElementById('sendBubbleBtn').addEventListener('click', () => {
+      const input = document.getElementById('bubbleInput');
+      myState.bubble_text = input.value.trim();
+      updateMyState();
+      input.value = '';
+    });
+
+    // Paarcode-Dialog
+    (function initPairing() {
+      const modal = document.getElementById('pairModal');
+      const codeInput = document.getElementById('pairCodeInput');
+      const nameInput = document.getElementById('pairNameInput');
+      const genBtn = document.getElementById('genCodeBtn');
+      const connectBtn = document.getElementById('pairConnectBtn');
+      const errorEl = document.getElementById('pairError');
+      const roleButtons = document.querySelectorAll('.pair-role');
+      const codeBadge = document.getElementById('codeBadge');
+
+      let selectedRole = localStorage.getItem('pn_role') || 'a';
+
+      function generateCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let s = '';
+        for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+        return `NEST-${s}`;
+      }
+
+      roleButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          roleButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedRole = btn.dataset.role;
+        });
+      });
+
+      genBtn.addEventListener('click', () => { codeInput.value = generateCode(); });
+
+      codeBadge.addEventListener('click', () => {
+        codeInput.value = localStorage.getItem('pn_invite_code') || generateCode();
+        nameInput.value = localStorage.getItem('pn_display_name') || '';
+        modal.style.display = 'flex';
+      });
+
+      connectBtn.addEventListener('click', async () => {
+        const code = codeInput.value.trim().toUpperCase();
+        const name = nameInput.value.trim();
+        if (code.length < 4) {
+          errorEl.textContent = 'Bitte gültigen Paarcode eingeben.';
+          return;
+        }
+        errorEl.textContent = '';
+        connectBtn.disabled = true;
+        connectBtn.textContent = 'Verbinde...';
+        try {
+          const hh = await connectHousehold(code, selectedRole);
+          localStorage.setItem('pn_display_name', name);
+          codeBadge.textContent = code;
+          modal.style.display = 'none';
+          await updateMyState();
+          await loadInitialPartner(hh.id);
+          subscribeHousehold(hh.id);
+        } catch (err) {
+          console.error(err);
+          errorEl.textContent = 'Verbindung fehlgeschlagen. Prüfe Code & Internet.';
+        } finally {
+          connectBtn.disabled = false;
+          connectBtn.textContent = 'Zuhause verbinden';
+        }
+      });
+
+      const savedHousehold = localStorage.getItem('pn_household_id');
+      const savedCode = localStorage.getItem('pn_invite_code');
+      if (savedHousehold && savedCode) {
+        codeBadge.textContent = savedCode;
+        renderMyUI();
+        loadInitialPartner(savedHousehold);
+        subscribeHousehold(savedHousehold);
+      } else {
+        codeInput.value = generateCode();
+        modal.style.display = 'flex';
+      }
+    })();
+
+    // Service Worker registrieren
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
