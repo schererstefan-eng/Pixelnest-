@@ -70,7 +70,6 @@
       gap: 10px;
     }
 
-    /* 16-Bit Pixel-Raum */
     .stage-wrap {
       position: relative;
       width: 100%;
@@ -92,11 +91,11 @@
       position: absolute;
       top: 6px;
       left: 8px;
-      background: rgba(42,28,21,0.8);
+      background: rgba(42,28,21,0.82);
       color: #f5e6d3;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
       z-index: 5;
       pointer-events: none;
@@ -105,7 +104,7 @@
       position: absolute;
       bottom: 6px;
       right: 8px;
-      background: rgba(42,28,21,0.65);
+      background: rgba(42,28,21,0.72);
       color: #f5e6d3;
       font-size: 0.65rem;
       padding: 2px 6px;
@@ -113,30 +112,36 @@
       z-index: 5;
       pointer-events: none;
     }
-    /* Boden + Wand Optik */
     .room-wall {
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 45%;
       border-bottom: 4px solid rgba(42,28,21,0.35);
+      z-index: 1;
     }
     .room-floor {
       position: absolute;
       top: 45%; left: 0; right: 0; bottom: 0;
       background-image:
-        linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px),
-        linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+        linear-gradient(90deg, rgba(0,0,0,0.08) 1px, transparent 1px),
+        linear-gradient(rgba(0,0,0,0.08) 1px, transparent 1px);
       background-size: 24px 24px;
+      z-index: 1;
+    }
+    #roomDecor {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
     }
     .decor {
       position: absolute;
-      font-size: 1.9rem;
+      font-size: 1.95rem;
       line-height: 1;
       pointer-events: none;
-      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.28));
     }
 
-    /* Avatare */
     .avatar {
       position: absolute;
       transform: translate(-50%, -85%);
@@ -260,12 +265,11 @@
     }
     .btn:active { transform: translateY(2px); box-shadow: none; }
 
-    /* Paarcode-Modal */
     .pair-overlay {
       position: fixed;
       inset: 0;
       background: rgba(42, 30, 24, 0.92);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -304,29 +308,26 @@
     <div class="header">
       <div>
         <div class="brand">🏠 PixelNest</div>
-        <div id="syncStatus" class="sync-dot">Verbinde...</div>
+        <div id="syncStatus" class="sync-dot">Bereit</div>
       </div>
-      <div id="codeBadge" class="code-badge" title="Tippen zum Neu-Koppeln">---</div>
+      <div id="codeBadge" class="code-badge" title="Tippen zum Koppeln">---</div>
     </div>
 
     <div class="scene-box">
-      <!-- Bewegliche 16-Bit-Bühne -->
       <div class="stage-wrap" id="stageWrap">
         <div class="stage" id="stage">
           <div class="room-wall" id="roomWall"></div>
           <div class="room-floor" id="roomFloor"></div>
           <div id="roomDecor"></div>
-          <div class="stage-label" id="stageLabel">Wohnzimmer</div>
+          <div class="stage-label" id="stageLabel">🛋️ Wohnzimmer</div>
           <div class="stage-hint">Zum Laufen antippen</div>
 
-          <!-- Partner-Avatar -->
           <div class="avatar" id="partnerAvatar" style="left:68%; top:72%; display:none;">
             <div class="av-bubble" id="partnerAvBubble" style="display:none;"></div>
             <div class="av-sprite" id="partnerSprite">🧍‍♀️</div>
             <div class="av-tag" id="partnerAvTag">Partner</div>
           </div>
 
-          <!-- Mein Avatar -->
           <div class="avatar" id="myAvatar" style="left:32%; top:74%;">
             <div class="av-bubble" id="myAvBubble" style="display:none;"></div>
             <div class="av-sprite" id="mySprite">🧍‍♂️</div>
@@ -335,7 +336,6 @@
         </div>
       </div>
 
-      <!-- Partner-Status -->
       <div class="partner-card">
         <div class="partner-top">
           <span id="partnerName">Partner</span>
@@ -345,7 +345,6 @@
         <div id="partnerBubble" class="bubble" style="display:none;"></div>
       </div>
 
-      <!-- Mein eigener Bereich -->
       <div class="section-title">Zuhause (4 Räume)</div>
       <div class="grid">
         <button class="chip" data-scene="living">🛋️ Wohnzimmer</button>
@@ -381,8 +380,7 @@
     </div>
   </div>
 
-  <!-- Paarcode-Dialog -->
-  <div id="pairModal" class="pair-overlay" style="display:none;">
+  <div id="pairModal" class="pair-overlay">
     <div class="pair-card">
       <h2 class="pair-title">Willkommen in PixelNest</h2>
       <p class="pair-sub">Verbinde dein Handy mit dem deines Partners über denselben Code.</p>
@@ -408,150 +406,153 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://zvlfkpgytbkmrpkezsjy.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2bGZrcGd5dGJrbXJwa2V6c2p5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3MzE0ODYsImV4cCI6MjExNDMwNzQ4Nn0.2XNDEgHQ8V8pS_sodnOjfs2havC9sittUXUjWi9jrwA';
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    (function () {
+      const SUPABASE_URL = 'https://zvlfkpgytbkmrpkezsjy.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2bGZrcGd5dGJrbXJwa2V6c2p5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3MzE0ODYsImV4cCI6MjExNDMwNzQ4Nn0.2XNDEgHQ8V8pS_sodnOjfs2havC9sittUXUjWi9jrwA';
 
-    const ROOM_THEMES = {
-      living:  { label: '🛋️ Wohnzimmer',  wall: '#d8c3a5', floor: '#a67b5b', items: [['🛋️','18%','44%'], ['🪴','84%','44%'], ['📺','50%','30%']] },
-      kitchen: { label: '🍳 Küche',       wall: '#e6dfd3', floor: '#b89f87', items: [['🍳','22%','38%'], ['🧊','80%','38%'], ['☕','52%','58%']] },
-      bedroom: { label: '🛏️ Schlafzimmer', wall: '#c7b8d6', floor: '#8f6f5b', items: [['🛏️','26%','46%'], ['Lamp','80%','36%'], ['🌙','50%','18%']] },
-      bath:    { label: '🛁 Bad',         wall: '#b8d8e0', floor: '#87a8b0', items: [['🛁','24%','46%'], ['🪥','78%','38%'], ['🫧','55%','28%']] },
-      office:  { label: '💼 Büro',        wall: '#c5ccd4', floor: '#7d8590', items: [['💻','24%','42%'], ['📚','78%','36%'], ['🪴','52%','40%']] },
-      hall:    { label: '🏭 Halle',       wall: '#b0b5ba', floor: '#6c7278', items: [['📦','20%','44%'], ['⚙️','52%','30%'], ['🦺','82%','44%']] },
-      road:    { label: '🚗 Unterwegs',   wall: '#8ecae6', floor: '#555b61', items: [['🌲','18%','38%'], ['🏢','78%','34%'], ['☁️','48%','18%']] },
-      break:   { label: '☕ Pause',       wall: '#e9d8c0', floor: '#9c7a5c', items: [['☕','26%','44%'], ['🥐','74%','44%'], ['✨','50%','22%']] }
-    };
+      const ROOM_THEMES = {
+        living:  { label: '🛋️ Wohnzimmer',  wall: '#d8c3a5', floor: '#a67b5b', items: [['🛋️','20%','48%'], ['🪴','84%','46%'], ['📺','52%','30%']] },
+        kitchen: { label: '🍳 Küche',       wall: '#e6dfd3', floor: '#b89f87', items: [['🍳','22%','42%'], ['🧊','80%','40%'], ['☕','52%','62%']] },
+        bedroom: { label: '🛏️ Schlafzimmer', wall: '#c7b8d6', floor: '#8f6f5b', items: [['🛏️','26%','50%'], ['💡','80%','36%'], ['🌙','50%','18%']] },
+        bath:    { label: '🛁 Bad',         wall: '#b8d8e0', floor: '#87a8b0', items: [['🛁','24%','50%'], ['🪥','78%','40%'], ['🫧','55%','28%']] },
+        office:  { label: '💼 Büro',        wall: '#c5ccd4', floor: '#7d8590', items: [['💻','24%','44%'], ['📚','78%','38%'], ['🪴','52%','40%']] },
+        hall:    { label: '🏭 Halle',       wall: '#b0b5ba', floor: '#6c7278', items: [['📦','20%','46%'], ['⚙️','52%','30%'], ['🦺','82%','46%']] },
+        road:    { label: '🚗 Unterwegs',   wall: '#8ecae6', floor: '#555b61', items: [['🌲','18%','40%'], ['🏢','78%','36%'], ['☁️','48%','18%']] },
+        break:   { label: '☕ Pause',       wall: '#e9d8c0', floor: '#9c7a5c', items: [['☕','26%','46%'], ['🥐','74%','46%'], ['✨','50%','22%']] }
+      };
 
-    const MOOD_LABELS = {
-      neutral: '🙂 Neutral',
-      cozy: '💛 Gemütlich',
-      tired: '😴 Müde',
-      happy: '😊 Gut drauf',
-      stress: '😵 Stressig',
-      miss: '💌 Vermiss dich'
-    };
+      const MOOD_LABELS = {
+        neutral: '🙂 Neutral',
+        cozy: '💛 Gemütlich',
+        tired: '😴 Müde',
+        happy: '😊 Gut drauf',
+        stress: '😵 Stressig',
+        miss: '💌 Vermiss dich'
+      };
 
-    let myState = {
-      scene_key: localStorage.getItem('pn_scene') || 'living',
-      mood_key: localStorage.getItem('pn_mood') || 'neutral',
-      bubble_text: '',
-      x: parseFloat(localStorage.getItem('pn_x')) || 32,
-      y: parseFloat(localStorage.getItem('pn_y')) || 74
-    };
-    let partnerState = null;
-    let liveChannel = null;
-
-    function normalizeState(state) {
-      if (!state) return null;
-      if (state.bubble_expires_at && new Date(state.bubble_expires_at) < new Date()) {
-        return { ...state, bubble_text: '', bubble_expires_at: null, mood_key: 'neutral' };
+      function safeGet(key, fallback) {
+        try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
       }
-      return state;
-    }
-
-    function renderRoom(sceneKey) {
-      const theme = ROOM_THEMES[sceneKey] || ROOM_THEMES.living;
-      document.getElementById('roomWall').style.background = theme.wall;
-      document.getElementById('roomFloor').style.backgroundColor = theme.floor;
-      document.getElementById('stageLabel').textContent = theme.label;
-
-      const decor = document.getElementById('roomDecor');
-      decor.innerHTML = theme.items
-        .map(([icon, left, top]) => {
-          const glyph = icon === 'Lamp' ? '💡' : icon;
-          return `<div class="decor" style="left:${left}; top:${top}; transform:translate(-50%,-50%);">${glyph}</div>`;
-        })
-        .join('');
-    }
-
-    function renderMyUI() {
-      renderRoom(myState.scene_key);
-      const role = localStorage.getItem('pn_role') || 'a';
-      const name = localStorage.getItem('pn_display_name') || 'Du';
-
-      const myAv = document.getElementById('myAvatar');
-      myAv.style.left = `${myState.x}%`;
-      myAv.style.top = `${myState.y}%`;
-      document.getElementById('mySprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
-      document.getElementById('myAvTag').textContent = name;
-
-      const myBub = document.getElementById('myAvBubble');
-      if (myState.bubble_text) {
-        myBub.textContent = myState.bubble_text;
-        myBub.style.display = 'block';
-      } else {
-        myBub.style.display = 'none';
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch {}
       }
 
-      document.querySelectorAll('[data-scene]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.scene === myState.scene_key);
-      });
-      document.querySelectorAll('[data-mood]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mood === myState.mood_key);
-      });
+      let myState = {
+        scene_key: safeGet('pn_scene', 'living'),
+        mood_key: safeGet('pn_mood', 'neutral'),
+        bubble_text: '',
+        x: Math.max(10, Math.min(90, parseFloat(safeGet('pn_x', '32')) || 32)),
+        y: Math.max(54, Math.min(92, parseFloat(safeGet('pn_y', '74')) || 74))
+      };
+      if (!ROOM_THEMES[myState.scene_key]) myState.scene_key = 'living';
 
-      const theme = ROOM_THEMES[myState.scene_key] || ROOM_THEMES.living;
-      document.getElementById('mySummary').textContent = `Du: ${theme.label} · ${MOOD_LABELS[myState.mood_key] || myState.mood_key}`;
-    }
+      let partnerState = null;
+      let liveChannel = null;
+      let sb = null;
 
-    function renderPartner(raw) {
-      const s = normalizeState(raw);
-      if (!s) return;
-      partnerState = { ...partnerState, ...s };
-      const theme = ROOM_THEMES[partnerState.scene_key] || ROOM_THEMES.living;
-
-      document.getElementById('partnerName').textContent = partnerState.display_name || 'Partner';
-      document.getElementById('partnerMood').textContent = MOOD_LABELS[partnerState.mood_key] || partnerState.mood_key;
-      document.getElementById('partnerScene').textContent = `Ort: ${theme.label}`;
-
-      const bubbleEl = document.getElementById('partnerBubble');
-      if (partnerState.bubble_text) {
-        bubbleEl.textContent = partnerState.bubble_text;
-        bubbleEl.style.display = 'block';
-      } else {
-        bubbleEl.style.display = 'none';
+      function setSyncStatus(text) {
+        const el = document.getElementById('syncStatus');
+        if (el) el.textContent = text;
       }
 
-      // Partner-Avatar anzeigen (gleicher Raum = sichtbar im Zimmer)
-      const pAv = document.getElementById('partnerAvatar');
-      const pRole = partnerState.role || ((localStorage.getItem('pn_role') || 'a') === 'a' ? 'b' : 'a');
-      document.getElementById('partnerSprite').textContent = pRole === 'a' ? '🧍‍♂️' : '🧍‍♀️';
-      document.getElementById('partnerAvTag').textContent = partnerState.display_name || 'Partner';
-
-      const pBub = document.getElementById('partnerAvBubble');
-      if (partnerState.bubble_text) {
-        pBub.textContent = partnerState.bubble_text;
-        pBub.style.display = 'block';
-      } else {
-        pBub.style.display = 'none';
+      function normalizeState(state) {
+        if (!state) return null;
+        if (state.bubble_expires_at && new Date(state.bubble_expires_at) < new Date()) {
+          return { ...state, bubble_text: '', bubble_expires_at: null, mood_key: 'neutral' };
+        }
+        return state;
       }
 
-      if (partnerState.scene_key === myState.scene_key) {
-        pAv.style.display = 'flex';
-      } else {
-        pAv.style.display = 'none';
-      }
-    }
+      function renderRoom(sceneKey) {
+        const theme = ROOM_THEMES[sceneKey] || ROOM_THEMES.living;
+        document.getElementById('roomWall').style.background = theme.wall;
+        document.getElementById('roomFloor').style.backgroundColor = theme.floor;
+        document.getElementById('stageLabel').textContent = theme.label;
 
-    function movePartnerAvatar(x, y, scene_key, name, role) {
-      const pAv = document.getElementById('partnerAvatar');
-      pAv.style.left = `${x}%`;
-      pAv.style.top = `${y}%`;
-      if (scene_key === myState.scene_key) {
-        pAv.style.display = 'flex';
+        const decor = document.getElementById('roomDecor');
+        decor.innerHTML = theme.items
+          .map(([glyph, left, top]) => `<div class="decor" style="left:${left}; top:${top}; transform:translate(-50%,-50%);">${glyph}</div>`)
+          .join('');
       }
-      if (name) document.getElementById('partnerAvTag').textContent = name;
-      if (role) document.getElementById('partnerSprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
-    }
 
-    // Tippen auf den Raum = Figur läuft hin + Live-Broadcast
-    document.getElementById('stageWrap').addEventListener('click', (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
-      const y = Math.max(54, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
-      myState.x = Math.round(x);
-      myState.y = Math.round(y);
-      localStorage.setItem('pn_x', myState.x);
-      localStorage.setItem('pn_y', myState.y);
-      renderM
+      function renderMyUI() {
+        renderRoom(myState.scene_key);
+        const role = safeGet('pn_role', 'a');
+        const name = safeGet('pn_display_name', 'Du') || 'Du';
+
+        const myAv = document.getElementById('myAvatar');
+        myAv.style.left = `${myState.x}%`;
+        myAv.style.top = `${myState.y}%`;
+        document.getElementById('mySprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+        document.getElementById('myAvTag').textContent = name;
+
+        const myBub = document.getElementById('myAvBubble');
+        if (myState.bubble_text) {
+          myBub.textContent = myState.bubble_text;
+          myBub.style.display = 'block';
+        } else {
+          myBub.style.display = 'none';
+        }
+
+        document.querySelectorAll('[data-scene]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.scene === myState.scene_key);
+        });
+        document.querySelectorAll('[data-mood]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mood === myState.mood_key);
+        });
+
+        const theme = ROOM_THEMES[myState.scene_key] || ROOM_THEMES.living;
+        document.getElementById('mySummary').textContent = `Du: ${theme.label} · ${MOOD_LABELS[myState.mood_key] || myState.mood_key}`;
+      }
+
+      function renderPartner(raw) {
+        const s = normalizeState(raw);
+        if (!s) return;
+        partnerState = { ...partnerState, ...s };
+        const theme = ROOM_THEMES[partnerState.scene_key] || ROOM_THEMES.living;
+
+        document.getElementById('partnerName').textContent = partnerState.display_name || 'Partner';
+        document.getElementById('partnerMood').textContent = MOOD_LABELS[partnerState.mood_key] || partnerState.mood_key;
+        document.getElementById('partnerScene').textContent = `Ort: ${theme.label}`;
+
+        const bubbleEl = document.getElementById('partnerBubble');
+        if (partnerState.bubble_text) {
+          bubbleEl.textContent = partnerState.bubble_text;
+          bubbleEl.style.display = 'block';
+        } else {
+          bubbleEl.style.display = 'none';
+        }
+
+        const pAv = document.getElementById('partnerAvatar');
+        const pRole = partnerState.role || (safeGet('pn_role', 'a') === 'a' ? 'b' : 'a');
+        document.getElementById('partnerSprite').textContent = pRole === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+        document.getElementById('partnerAvTag').textContent = partnerState.display_name || 'Partner';
+
+        const pBub = document.getElementById('partnerAvBubble');
+        if (partnerState.bubble_text) {
+          pBub.textContent = partnerState.bubble_text;
+          pBub.style.display = 'block';
+        } else {
+          pBub.style.display = 'none';
+        }
+
+        pAv.style.display = partnerState.scene_key === myState.scene_key ? 'flex' : 'none';
+      }
+
+      function movePartnerAvatar(x, y, scene_key, name, role) {
+        const pAv = document.getElementById('partnerAvatar');
+        pAv.style.left = `${x}%`;
+        pAv.style.top = `${y}%`;
+        if (scene_key === myState.scene_key) pAv.style.display = 'flex';
+        if (name) document.getElementById('partnerAvTag').textContent = name;
+        if (role) document.getElementById('partnerSprite').textContent = role === 'a' ? '🧍‍♂️' : '🧍‍♀️';
+      }
+
+      async function connectHousehold(inviteCode, role) {
+        if (!sb) throw new Error('Supabase nicht geladen');
+        const code = inviteCode.trim().toUpperCase();
+        let { data: household, error: selErr } = await sb
+          .from('households')
+          .select('*')
+          .eq('invite_code', code)
+          .maybeSingle();
